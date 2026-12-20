@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Спрячься от ночного монстра</title>
 <meta name="claude:search" content="Объёмная 3D-игра для детей в ночном лесу: днём собираешь ягоды и рубишь деревья, ночью приходит высокий серый одноглазый монстр, и нужно спрятаться в домике или развести костёр — монстр боится огня. Можно смотреть сзади, сверху, своими глазами или спереди. Игра без текста, со звуками, можно играть вдвоём-втроём с разных устройств. Похоже на детскую страшилку-выживалку.">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;800&display=swap" rel="stylesheet">
@@ -69,17 +69,52 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.acts button{margin:0;font-size:34px;min-width:84px;min-height:70px;padding:4px 14px}
 .help{opacity:.75;font-size:13px;text-align:center;margin-top:8px}
 @media(hover:hover) and (pointer:fine){.pad{display:none}}
+
+/* игра на весь экран планшета, без прокрутки */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+main{max-width:none;padding:0}
+.wrap{position:fixed;inset:0;border:0;border-radius:0;aspect-ratio:auto;max-height:none;height:100dvh}
+@media(max-width:700px){.wrap{aspect-ratio:auto;max-height:none}}
+.bar{left:12px;right:260px;top:10px;height:12px}
+.hud{position:absolute;left:10px;top:28px;gap:5px;font-size:14px;pointer-events:none;max-width:calc(100% - 270px)}
+.hud span{padding:3px 9px;background:#0009}.warm b{width:44px;height:10px}
+.monbar{top:62px}
+.msg{top:110px}
+.cams{right:62px}
+.fsb{position:absolute;right:10px;top:6px;width:44px;height:44px;margin:0;padding:0;border-radius:12px;background:#000a;display:grid;place-items:center}
+.ctrl{position:absolute;left:0;right:0;bottom:0;margin:0;padding:10px;justify-content:space-between;align-items:flex-end;pointer-events:none;gap:10px}
+.ctrl button{pointer-events:auto}
+.pad{grid-template-columns:repeat(3,62px);grid-template-rows:repeat(2,62px)}
+.pad button{background:#0006;border:2px solid #fff5;min-height:62px}
+.pad button.down{background:#fff6}
+.acts{max-width:300px;justify-content:flex-end}.acts button{font-size:30px;min-width:66px;min-height:62px;padding:2px 8px;box-shadow:0 2px 6px #0008}
+.hotbar{left:auto;right:10px;bottom:auto;top:58px;flex-direction:column}
+.hotbar button{width:48px;height:48px;font-size:26px}
+.craft{bottom:auto;top:50%;transform:translate(-50%,-50%)}
+@media(hover:hover) and (pointer:fine){.ctrl{justify-content:center}}
+@media(max-height:520px){.pad{grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,54px)}.pad button{min-height:54px}.acts button{min-height:54px;min-width:58px;font-size:26px}.hotbar button{width:42px;height:42px;font-size:22px}}
 </style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#06120a">
+<meta name="mobile-web-app-capable" content="yes">
 </head>
 <body>
-<header>
-  <h1>Спрячься от ночного монстра</h1>
-  <div class="hud"><span id="hDay">☀️ 1</span><span id="hBerry">🧺 0</span><span class="warm" title="Еда">🍗<b><i id="hFood"></i></b></span><span class="warm" title="Вода">💧<b><i id="hWater"></i></b></span><span id="hWood">🪵 0</span><span class="warm" title="Тепло">🌡️<b><i id="hWarm"></i></b></span><span id="hPl" hidden>👥 1</span><span id="hBest">🏆 0</span></div>
-</header>
+
 <main>
   <div class="wrap" id="wrap">
     <canvas id="cv"></canvas>
     <div class="bar"><i id="barFill"></i></div>
+    <div class="hud"><span id="hDay">☀️ 1</span><span id="hBerry">🧺 0</span><span class="warm" title="Еда">🍗<b><i id="hFood"></i></b></span><span class="warm" title="Вода">💧<b><i id="hWater"></i></b></span><span id="hWood">🪵 0</span><span class="warm" title="Тепло">🌡️<b><i id="hWarm"></i></b></span><span id="hPl" hidden>👥 1</span><span id="hBest">🏆 0</span></div>
+  <div class="ctrl">
+    <div class="pad" id="pad">
+      <button class="u" data-k="up" aria-label="Вперёд">▲</button>
+      <button class="l" data-k="left" aria-label="Повернуть влево">◀</button>
+      <button class="d" data-k="down" aria-label="Назад">▼</button>
+      <button class="r" data-k="right" aria-label="Повернуть вправо">▶</button>
+    </div>
+    <div class="acts"><button id="bChop" aria-label="Действие тем, что в руках: рубить или светить (E)">👊</button><button id="bFire" aria-label="Костёр (F)">🔥</button><button id="bUse" aria-label="Взять, попить, лечь спать (R)">🖐️</button><button id="bEat" aria-label="Поесть (Q)">🍴</button><button id="bBuild" aria-label="Построить в доме (B)">🔨</button></div>
+  </div>
+    <button id="fs" class="fsb" aria-label="Во весь экран"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
     <div class="cams" id="cams">
       <button data-cam="behind" class="sel" aria-label="Камера сзади (C)">🧍</button>
       <button data-cam="eyes" aria-label="Своими глазами (C)">👀</button>
@@ -113,21 +148,17 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
       <button id="again" class="big" aria-label="Ещё раз">↻</button>
     </div></div>
   </div>
-  <div class="ctrl">
-    <div class="pad" id="pad">
-      <button class="u" data-k="up" aria-label="Вперёд">▲</button>
-      <button class="l" data-k="left" aria-label="Повернуть влево">◀</button>
-      <button class="d" data-k="down" aria-label="Назад">▼</button>
-      <button class="r" data-k="right" aria-label="Повернуть вправо">▶</button>
-    </div>
-    <div class="acts"><button id="bChop" aria-label="Действие тем, что в руках: рубить или светить (E)">👊</button><button id="bFire" aria-label="Костёр (F)">🔥</button><button id="bUse" aria-label="Взять, попить, лечь спать (R)">🖐️</button><button id="bEat" aria-label="Поесть (Q)">🍴</button><button id="bBuild" aria-label="Построить в доме (B)">🔨</button></div>
-  </div>
-  <p class="help">Ходить: стрелки или W A S D (влево-вправо — повернуться). Можно водить пальцем или мышью по игре, чтобы поворачиваться. Что в руках: 1 ✋, 2 🪓, 3 🔦, 4 🗡️ меч (бить монстра вблизи). Действие 👊: E или пробел. Костёр: F (3 полена). 🖐️ попить / спать / взять: R. 🍴 поесть: Q. 🔨 построить в доме: B. Камера: C или кнопки в углу.</p>
+  <p class="help" hidden>Ходить: стрелки или W A S D (влево-вправо — повернуться). Можно водить пальцем или мышью по игре, чтобы поворачиваться. Что в руках: 1 ✋, 2 🪓, 3 🔦, 4 🗡️ меч (бить монстра вблизи). Действие 👊: E или пробел. Костёр: F (3 полена). 🖐️ попить / спать / взять: R. 🍴 поесть: Q. 🔨 построить в доме: B. Камера: C или кнопки в углу.</p>
 </main>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js';
 {
 const $=id=>document.getElementById(id);
+{const fsb=$('fs'),de=document.documentElement,can=de.requestFullscreen||de.webkitRequestFullscreen;
+ if(!can||window.self!==window.top)fsb.hidden=true;
+ fsb.onclick=()=>{const on=document.fullscreenElement||document.webkitFullscreenElement;
+  if(on)(document.exitFullscreen||document.webkitExitFullscreen).call(document);
+  else{const r=can.call(de,{navigationUI:'hide'});if(r&&r.then)r.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}};}
 const cv=$('cv'),wrap=$('wrap');
 const SIZE=140;                   // лес от -140 до 140 (большой лес)
 const DAY=600,DUSK=30,NIGHT=60;   // секунды: день 10 минут, ночь 1 минута
@@ -915,7 +946,8 @@ function shop(){
     save[i.slot]=i.id;store();rebuildMe();shop()});
 }
 shop();
-function start(){reset();hotbar();$('monBar').hidden=true;S.yaw=0;camPos.set(0,3.2,-5);window.__S=S;window.__T=trees;$('start').hidden=true;$('over').hidden=true;say('☀️🍓',2.5);snd.init();snd.morning()}
+function start(){if(matchMedia('(pointer:coarse)').matches&&!document.fullscreenElement&&!$('fs').hidden)try{$('fs').click()}catch(e){}
+  reset();hotbar();$('monBar').hidden=true;S.yaw=0;camPos.set(0,3.2,-5);window.__S=S;window.__T=trees;$('start').hidden=true;$('over').hidden=true;say('☀️🍓',2.5);snd.init();snd.morning()}
 $('go').onclick=start;$('again').onclick=()=>{$('over').hidden=true;$('start').hidden=false;S.run=false;shop()};
 reset();S.run=false;
 $('go').disabled=false;$('load').hidden=true;
