@@ -140,7 +140,7 @@ main{max-width:none;padding:0}
       <div class="row" id="rExtra"></div>
       <button id="go" class="big" aria-label="Играть" disabled>▶</button>
       <p class="load" id="load">Лес загружается…</p>
-      <details class="parent"><summary>Для взрослых</summary>Днём собирайте ягоды и рубите деревья. Ночью приходит монстр — прячьтесь в домике или разведите костёр, монстр боится огня. Ночью без огня холодно. День длится 5 минут, ночь 2,5. Следите за едой 🍗 (ягоды, грибы) и водой 💧 (пруды). В лесу один дом, в нём уже есть две кровати и стол с едой. День длится 10 минут, ночь — 1 минута (в кровати ночь проходит ещё быстрее). Внизу слева — что в руках: ✋ пусто, 🪓 топор, 🔦 фонарь (цифры 1, 2, 3); кнопка 👊 рубит топором или светит фонарём. Срубленные деревья вырастают снова на следующее утро. Чтобы пройти игру, нужно победить монстра: в доме кнопкой 🔨 сделайте волшебный фонарь 🔦 (4 полена) и ночью светите им на монстра кнопкой 🔦, пока его полоска сил 👁️ не кончится. Костёр тоже понемногу отнимает у монстра силы. Вдвоём победить проще. У дома есть дверь: она сама открывается перед ребёнком и закрывается за ним, монстру её не открыть. Кнопка 🖐️ у стола — сесть на стул и кушать (вставать — любая стрелка). Кнопкой 🔨 можно достроить из дров холодильник, бочку с водой и туалет; кнопка 🖐️ — попить, лечь спать, поесть из холодильника. За собранные ягоды 🍓 здесь можно купить одежду герою. Кнопки в углу меняют камеру: сзади, своими глазами, сверху, спереди. Если открыть игру на двух-трёх устройствах, дети окажутся в одном лесу. Включите звук!</details>
+      <details class="parent"><summary>Для взрослых</summary>Днём собирайте ягоды и рубите деревья. Ночью приходит монстр — прячьтесь в домике или разведите костёр, монстр боится огня. Ночью без огня холодно. День длится 5 минут, ночь 2,5. Следите за едой 🍗 (ягоды, грибы) и водой 💧 (пруды). В лесу один дом, в нём уже есть две кровати и стол с едой. День длится 10 минут, ночь — 1 минута (в кровати ночь проходит ещё быстрее). Внизу слева — что в руках: ✋ пусто, 🪓 топор, 🔦 фонарь (цифры 1, 2, 3); кнопка 👊 рубит топором или светит фонарём. Срубленные деревья вырастают снова на следующее утро. Чтобы пройти игру, нужно победить монстра: в доме кнопкой 🔨 сделайте волшебный фонарь 🔦 (4 полена) и ночью светите им на монстра кнопкой 🔦, пока его полоска сил 👁️ не кончится. Костёр тоже понемногу отнимает у монстра силы. Вдвоём победить проще. У дома есть дверь: она сама открывается перед ребёнком и закрывается за ним, монстру её не открыть. Кнопка 🖐️ у стола — сесть на стул и кушать (вставать — любая стрелка). Кнопкой 🔨 можно достроить из дров холодильник, бочку с водой и туалет; кнопка 🖐️ — попить, лечь спать, поесть из холодильника. За собранные ягоды 🍓 здесь можно купить одежду герою. Кнопки в углу меняют камеру: сзади, своими глазами, сверху, спереди. Ночью в лесу появляются 11 маленьких рогатых монстриков: если монстрик дотронется, становится холодно и героя отталкивает. Их можно победить мечом 🗡️ (кнопка 4) или фонарём 🔦: монстрик исчезает с искрами, за каждого +2 🍓. Если открыть игру на двух-трёх устройствах, дети окажутся в одном лесу. Включите звук!</details>
     </div></div>
     <div class="screen" id="over" hidden><div>
       <p id="overTitle" class="face">👁️</p>
@@ -488,6 +488,44 @@ function animMonster(m,t,moving){
 }
 const monster=makeMonster();monster.visible=false;scene.add(monster);
 
+// ---------- маленькие монстрики (по рисунку ребёнка): круглая голова в штриховке, рога, большие глаза, рот полоской ----------
+const IMP_N=11;
+function bentHorn(side){const g=new THREE.ConeGeometry(.065,.36,8,8);const P=g.attributes.position;
+  for(let i=0;i<P.count;i++){const y=P.getY(i),t=(y+.18)/.36;P.setX(i,P.getX(i)+side*(.16*t-.13*t*t*2.2+.13*t))}
+  g.computeVertexNormals();g.translate(0,.18,0);return g}
+function makeImp(){
+  const g=new THREE.Group(),body=M(0x8c8c8c),dark=M(0x3c3c3c),headM=M(0x808080),hornM=M(0xc9c4bc),pen=M(0x161616);
+  const legs=[],arms=[];
+  for(const x of[-.1,.1]){const L=new THREE.Group();L.position.set(x,.58,0);const c=cyl(.045,.04,.58,dark);c.position.y=-.29;L.add(c);g.add(L);legs.push(L)}
+  const torso=new THREE.Mesh(new THREE.SphereGeometry(.5,14,12),body);torso.scale.set(.46,.6,.32);torso.position.y=.86;torso.castShadow=true;g.add(torso);
+  for(const x of[-.22,.22]){const A=new THREE.Group();A.position.set(x,1.1,0);A.rotation.z=x>0?.18:-.18;const c=cyl(.035,.03,.6,dark);c.position.y=-.3;A.add(c);g.add(A);arms.push(A)}
+  const head=new THREE.Group();head.position.y=1.48;g.add(head);
+  const hd=new THREE.Mesh(new THREE.SphereGeometry(.37,18,14),headM);hd.castShadow=true;head.add(hd);
+  for(let i=0;i<14;i++){const h=box(.012,.22+Math.random()*.2,.01,pen);const a=-.9+Math.random()*1.8,b=-.5+Math.random()*1;
+    h.position.set(Math.sin(a)*.3,Math.sin(b)*.25,Math.cos(a)*.24);h.lookAt(Math.sin(a)*2,Math.sin(b)*.25,Math.cos(a)*2);h.rotateZ(Math.random()*2);h.material=new THREE.MeshBasicMaterial({color:0x2c2c2c,transparent:true,opacity:.6});head.add(h)} // штриховка
+  const eyeW=new THREE.MeshBasicMaterial({color:0xf4f4f0});
+  for(const x of[-.15,.15]){const e=new THREE.Mesh(new THREE.SphereGeometry(.12,14,10),eyeW);e.scale.set(1,1,.45);e.position.set(x,.06,.32);head.add(e);
+    const r=new THREE.Mesh(new THREE.TorusGeometry(.12,.014,5,20),pen);r.position.set(x,.06,.37);head.add(r);
+    const pu=new THREE.Mesh(new THREE.SphereGeometry(.035,8,8),pen);pu.scale.set(.75,1.6,.5);pu.position.set(x+(x>0?.02:-.01),.06,.38);head.add(pu)}
+  const mouth=box(.2,.035,.02,pen);mouth.position.set(0,-.17,.35);head.add(mouth);
+  for(const side of[-1,1]){const h=new THREE.Mesh(bentHorn(side),hornM);h.position.set(side*.24,.22,0);h.rotation.z=-side*.35;h.castShadow=true;head.add(h)}
+  g.userData={legs,arms,head,eyeW};g.visible=false;return g}
+const impObjs=[];for(let i=0;i<IMP_N;i++){const o=makeImp();scene.add(o);impObjs.push(o)}
+function animImp(o,t,moving,i){const u=o.userData,s=moving?Math.sin(t*9+i)*.6:0;
+  u.legs[0].rotation.x=s;u.legs[1].rotation.x=-s;u.arms[0].rotation.x=-s*.8;u.arms[1].rotation.x=s*.8;
+  u.head.rotation.z=Math.sin(t*2+i)*.08}
+// облачко искр, когда монстрик исчезает
+const poofs=[];const sparkTex=(()=>{const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');const g=x.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,'#fff');g.addColorStop(.35,'#fff8');g.addColorStop(1,'#fff0');x.fillStyle=g;x.fillRect(0,0,32,32);return new THREE.CanvasTexture(c)})();
+for(let i=0;i<4;i++){const n=40,geo=new THREE.BufferGeometry(),pos=new Float32Array(n*3);geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const pts=new THREE.Points(geo,new THREE.PointsMaterial({color:0xfff2a0,size:.35,map:sparkTex,transparent:true,opacity:0,depthWrite:false,fog:false,blending:THREE.AdditiveBlending,toneMapped:false}));pts.visible=false;scene.add(pts);
+  const vel=[];for(let k=0;k<n;k++)vel.push(new THREE.Vector3((Math.random()-.5)*4,Math.random()*4+1,(Math.random()-.5)*4));poofs.push({pts,vel,t:0})}
+let poofI=0;
+function poof(x,z){const p=poofs[poofI++%poofs.length];p.t=1;p.pts.position.set(x,groundY(x,z),z);const a=p.pts.geometry.attributes.position;
+  for(let k=0;k<a.count;k++)a.setXYZ(k,0,1.1,0);a.needsUpdate=true;p.pts.visible=true}
+function updPoofs(dt){for(const p of poofs){if(p.t<=0)continue;p.t-=dt;const a=p.pts.geometry.attributes.position;
+  for(let k=0;k<a.count;k++)a.setXYZ(k,a.getX(k)+p.vel[k].x*dt,a.getY(k)+p.vel[k].y*dt,a.getZ(k)+p.vel[k].z*dt);a.needsUpdate=true;
+  p.pts.material.opacity=Math.max(0,p.t);p.pts.material.color.setHSL((p.t*2)%1,.9,.7);if(p.t<=0)p.pts.visible=false}}
+
 // ---------- костры ----------
 const flameM1=new THREE.MeshBasicMaterial({color:0xff7a1a}),flameM2=new THREE.MeshBasicMaterial({color:0xffe066});
 const fireObjs=[];
@@ -518,7 +556,7 @@ function addMush(){const p=freeSpot();const g=new THREE.Group();const st=new THR
 function addBush(){const p=freeSpot();const b=makeBush();b.position.set(p.x,groundY(p.x,p.z),p.z);scene.add(b);bushes.push(b)}
 function reset(){
   trees.forEach((t,i)=>{t.gone=false;t.hp=3;t.fall=0;t.shake=0;t.grow=1;placeTree(i)});treesDirty();
-  S={slashCD:0,shits:0,seenSH:{},hold:'axe',torch:false,shineCD:0,flashT:0,hits:0,seenHits:{},monHP:100,won:false,dying:0,sit:-1,sitH:null,eatT:0,eatWait:0,px:0,pz:0,yaw:0,t:0,day:1,berries:0,wood:0,warm:100,food:100,water:100,pocket:0,built:[],sleep:false,needT:0,fires:[],cut:[],phase:'day',mon:null,hidden:false,run:true,step:0,chop:0,beat:0,moving:false};
+  S={imps:null,impKills:[],impCD:0,slashCD:0,shits:0,seenSH:{},hold:'axe',torch:false,shineCD:0,flashT:0,hits:0,seenHits:{},monHP:100,won:false,dying:0,sit:-1,sitH:null,eatT:0,eatWait:0,px:0,pz:0,yaw:0,t:0,day:1,berries:0,wood:0,warm:100,food:100,water:100,pocket:0,built:[],sleep:false,needT:0,fires:[],cut:[],phase:'day',mon:null,hidden:false,run:true,step:0,chop:0,beat:0,moving:false};
   while(bushes.length<45)addBush();while(mushrooms.length<40)addMush();
   houses.forEach(h=>{h.fridge=0;for(const id in h.parts)h.g.remove(h.parts[id]);h.parts={};h.built.clear();
     buildFurn(h,'bed');buildFurn(h,'bed2');buildFurn(h,'table');h.fridge=6}); // в каждом доме сразу есть кровать и стол с едой$('craft').hidden=true;
@@ -556,6 +594,7 @@ function action(){if(S.hold==='axe')chop();else if(S.hold==='sword')slash();else
 function slash(){
   if(S.sit>=0||S.slashCD>0)return;
   S.slashCD=.55;S.chop=.3;snd.noise(.18,.18,3200);snd.tone(700,.12,'triangle',.06,1400);
+  for(const im of impsInFront(2.8,1.15))killImp(im,true);
   const m=S.mon;if(!m||S.won||S.dying)return;
   const dx=m.x-S.px,dz=m.z-S.pz,d=Math.hypot(dx,dz);
   const ang=Math.abs(((Math.atan2(dx,dz)-S.yaw+Math.PI*3)%(Math.PI*2))-Math.PI);
@@ -615,6 +654,7 @@ function shine(){
   if(!S.torch){say('🏠🔨 ➜ 🔦',1.8);snd.no();return}
   if(S.shineCD>0)return;
   S.shineCD=1.2;S.flashT=.35;snd.tone(900,.25,'triangle',.12,1800);
+  for(const im of impsInFront(7.5,.9))killImp(im,true);
   const m=S.mon;if(!m)return;
   const dx=m.x-S.px,dz=m.z-S.pz,d=Math.hypot(dx,dz);
   const ang=Math.abs(((Math.atan2(dx,dz)-S.yaw+Math.PI*3)%(Math.PI*2))-Math.PI);
@@ -681,7 +721,8 @@ function share(dt){
   const r=v=>Math.round(v*100)/100;
   const p={on:!!S.run,x:r(S.px),z:r(S.pz),yaw:r(S.yaw),hid:S.hidden,torch:S.torch,hold:S.hold,hits:S.hits,shits:S.shits,look:myLook(),sit:S.sit>=0,eat:S.eatT>0,chop:S.chop>0,
     fires:S.fires.map(f=>[r(f.x),r(f.z),Math.round(f.life)]),cut:S.cut.slice(-170),built:S.built.slice(-20)};
-  if(!hostPeer()){p.t=+S.t.toFixed(2);p.day=S.day;p.ph=S.phase;p.m=S.mon?[r(S.mon.x),r(S.mon.z),r(S.mon.yaw)]:null;p.hp=Math.round(S.monHP);p.won=S.won}
+  if(!hostPeer()){p.t=+S.t.toFixed(2);p.day=S.day;p.ph=S.phase;p.m=S.mon?[r(S.mon.x),r(S.mon.z),r(S.mon.yaw)]:null;p.hp=Math.round(S.monHP);p.won=S.won;p.im=S.imps?S.imps.map(im=>[r(im.x),r(im.z),r(im.yaw),im.alive?1:0]):null}
+  p.ik=S.impKills.filter(c=>c.startsWith(S.day+':'));
   room.presence(p).catch(()=>{});
 }
 function onRoom(ch){
@@ -743,6 +784,35 @@ function enter(ph){
     if(n)treesDirty();S.cut=[];
     say(n?'☀️🌱🌲':'☀️👍',3);snd.morning();while(bushes.length<45)addBush();while(mushrooms.length<40)addMush()}
 }
+function spawnImps(){S.imps=[];
+  for(let i=0;i<IMP_N;i++){let x=0,z=0;for(let k=0;k<40;k++){const a=Math.random()*6.28,d=14+Math.random()*30;x=Math.max(-SIZE+4,Math.min(SIZE-4,S.px+Math.sin(a)*d));z=Math.max(-SIZE+4,Math.min(SIZE-4,S.pz+Math.cos(a)*d));
+    if(!blocked(x,z,.8)&&!nearHouse(x,z,2)&&!nearPond(x,z,1))break}
+    S.imps.push({i,x,z,yaw:0,wx:x,wz:z,alive:true,moving:false,stun:0,stuck:0})}}
+function killImp(im,mine){if(!im||!im.alive)return;im.alive=false;poof(im.x,im.z);snd.tone(880,.15,'triangle',.12,1600);snd.tone(1320,.2,'sine',.08,2000,.1);
+  if(mine){S.impKills.push(S.day+':'+im.i);save.bank+=2;store();S.berries+=2;say('✨ 🍓+2',1.2)}}
+function impsInFront(range,arc){const r=[];if(!S.imps)return r;for(const im of S.imps){if(!im.alive)continue;const dx=im.x-S.px,dz=im.z-S.pz,d=Math.hypot(dx,dz);
+  const ang=Math.abs(((Math.atan2(dx,dz)-S.yaw+Math.PI*3)%(Math.PI*2))-Math.PI);if(d<range&&ang<arc)r.push(im)}return r}
+function hostImps(dt,fires){ // только у главного планшета: монстрики ходят
+  for(const p of others())if(Array.isArray(p.presence.ik))for(const c of p.presence.ik.slice(-30)){const [d,i]=String(c).split(':');if(num(d)!==S.day)continue;const im=S.imps[num(i)];if(im&&im.alive)killImp(im,false)}
+  for(const im of S.imps){if(!im.alive)continue;
+    if(im.stun>0){im.stun-=dt;im.moving=false;continue}
+    let tgt=null,bd=18;for(const k of kids())if(!k.hid){const d=Math.hypot(k.x-im.x,k.z-im.z);if(d<bd){bd=d;tgt=k}}
+    const sp=(tgt?2.7:1.2)*dt;let tx,tz;
+    if(tgt){tx=tgt.x;tz=tgt.z}else{if(Math.hypot(im.wx-im.x,im.wz-im.z)<1){im.wx=im.x+(Math.random()-.5)*16;im.wz=im.z+(Math.random()-.5)*16}tx=im.wx;tz=im.wz}
+    let ax=tx-im.x,az=tz-im.z,d=Math.hypot(ax,az)||1;ax/=d;az/=d;const ox=im.x,oz=im.z;
+    const solid=(x,z)=>blocked(x,z,.3)||nearHouse(x,z,.5)||Math.abs(x)>SIZE-2||Math.abs(z)>SIZE-2;
+    const mv=(dx,dz)=>{if(!solid(im.x+dx,im.z))im.x+=dx;if(!solid(im.x,im.z+dz))im.z+=dz};
+    mv(ax*sp,az*sp);
+    if(Math.hypot(im.x-ox,im.z-oz)<sp*.3){im.stuck+=dt;const sg=im.stuck%2<1?1:-1;mv(-az*sp*sg,ax*sp*sg)}else im.stuck=0;
+    const f=fires.find(f=>Math.hypot(f.x-im.x,f.z-im.z)<5); // боятся огня
+    if(f){im.x=ox;im.z=oz;const a=Math.atan2(im.x-f.x,im.z-f.z);mv(Math.sin(a)*sp*1.4,Math.cos(a)*sp*1.4)}
+    im.moving=Math.hypot(im.x-ox,im.z-oz)>.001;
+    if(im.moving){const ty=Math.atan2(im.x-ox,im.z-oz);im.yaw+=((ty-im.yaw+Math.PI*3)%(Math.PI*2)-Math.PI)*Math.min(1,dt*8)}}}
+function impTouch(dt){ // монстрик дотронулся: страшно и холодно, героя отталкивает
+  S.impCD-=dt;if(!S.imps||S.hidden||S.impCD>0||S.sit>=0)return;
+  for(const im of S.imps){if(!im.alive)continue;const d=Math.hypot(im.x-S.px,im.z-S.pz);if(d<.95){
+    S.impCD=1.5;S.warm=Math.max(0,S.warm-15);const a=Math.atan2(S.px-im.x,S.pz-im.z),o={x:S.px,z:S.pz};for(let k=0;k<8;k++)move(o,Math.sin(a)*.2,Math.cos(a)*.2,.35);S.px=o.x;S.pz=o.z;
+    im.stun=.8;$('red').style.opacity=1;say('😱🥶',1.2);snd.tone(200,.3,'sawtooth',.15,120);break}}}
 function spawnMonster(){const p=freeSpot(40);S.mon={x:p.x,z:p.z,yaw:0,wx:p.x,wz:p.z,stuck:0,t:0}}
 function night(){ // 0 день … 1 ночь
   if(S.phase==='day')return 0;
@@ -758,10 +828,10 @@ function update(dt){
   S.t+=dt*(S.sleep&&!hp?12:1);
   if(!hp){
     if(S.mon&&S.mon.remote){S.mon.remote=false;S.mon.wx=S.mon.x;S.mon.wz=S.mon.z;S.mon.stuck=0}
-    if(S.phase==='night'&&!S.mon)spawnMonster();
+    if(S.phase==='night'&&!S.mon)spawnMonster();if(S.phase==='night'&&!S.imps)spawnImps();
     if(S.phase==='day'&&S.t>DAY-DUSK)enter('dusk');
-    if(S.phase==='dusk'&&S.t>DAY){enter('night');spawnMonster()}
-    if(S.phase==='night'&&S.t>DAY+NIGHT){S.t=0;S.day++;S.mon=null;enter('day')}
+    if(S.phase==='dusk'&&S.t>DAY){enter('night');spawnMonster();spawnImps()}
+    if(S.phase==='night'&&S.t>DAY+NIGHT){S.t=0;S.day++;S.mon=null;S.imps=null;enter('day')}
   }else{
     const q=hp.presence,ph=['day','dusk','night'].includes(q.ph)?q.ph:S.phase;
     if(num(q.t)!==S.lastHostT){S.lastHostT=num(q.t);S.t=num(q.t)}
@@ -772,6 +842,10 @@ function update(dt){
       if(!S.mon)S.mon={x:mx,z:mz,yaw:0,t:0};S.mon.remote=true;
       const k=Math.min(1,dt*10);S.mon.moving=Math.hypot(mx-S.mon.x,mz-S.mon.z)>.01;S.mon.x+=(mx-S.mon.x)*k;S.mon.z+=(mz-S.mon.z)*k;S.mon.yaw=num(q.m[2])}
     else S.mon=null;
+    if(Array.isArray(q.im)&&S.phase==='night'){if(!S.imps)S.imps=q.im.slice(0,IMP_N).map((a,i)=>({i,x:num(a[0]),z:num(a[1]),yaw:0,alive:true,moving:false}));
+      const k=Math.min(1,dt*10);q.im.slice(0,IMP_N).forEach((a,i)=>{const im=S.imps[i];if(!im)return;const x=num(a[0]),z=num(a[1]);
+        im.moving=Math.hypot(x-im.x,z-im.z)>.01;im.x+=(x-im.x)*k;im.z+=(z-im.z)*k;im.yaw=num(a[2]);if(im.alive&&!a[3])killImp(im,false)})}
+    else S.imps=null;
   }
   // герой: вперёд-назад, поворот влево-вправо
   let turn=(keys.left?1:0)-(keys.right?1:0),fw=(keys.up?1:0)-(keys.down?1:0);
@@ -818,6 +892,8 @@ function update(dt){
   // ягоды
   for(let i=bushes.length-1;i>=0;i--){const b=bushes[i];if(Math.hypot(b.position.x-S.px,b.position.z-S.pz)<1){scene.remove(b);bushes.splice(i,1);S.berries++;save.bank++;store();gotFood(20)}}
   for(let i=mushrooms.length-1;i>=0;i--){const b=mushrooms[i];if(Math.hypot(b.position.x-S.px,b.position.z-S.pz)<1){scene.remove(b);mushrooms.splice(i,1);gotFood(30)}}
+  // монстрики
+  if(S.imps){if(!hp)hostImps(dt,fires);impTouch(dt)}
   // монстр
   const m=S.mon;
   if(m&&m.remote){m.t+=dt;if(!S.dying&&S.monHP>0&&!S.hidden&&Math.hypot(m.x-S.px,m.z-S.pz)<1.1)return gameOver(false)}
@@ -907,6 +983,10 @@ function render(dt,time){
     const sc=S.dying>0?Math.max(.01,S.dying/2):1;monster.scale.set(sc,sc,sc);
     monster.userData.eyeM.color.set(S.mon.stun>0||S.dying>0?0xffffff:0xf2a0c0);
     animMonster(monster,time,S.mon.moving)}else monster.visible=false;
+  // монстрики
+  impObjs.forEach((o,i)=>{const im=S.imps&&S.imps[i];o.visible=!!(im&&im.alive);if(!o.visible)return;
+    o.position.set(im.x,groundY(im.x,im.z),im.z);o.rotation.y=im.yaw;animImp(o,time,im.moving,i)});
+  updPoofs(dt);
   // костры
   const fires=allFires();
   fireObjs.forEach((o,i)=>{const f=fires[i];o.g.visible=!!f;if(!f){o.L.intensity=0;return}
