@@ -439,35 +439,51 @@ hands.visible=false;hands.scale.setScalar(.75);hands.position.z=.02;
 function rebuildMe(){scene.remove(me);me=makeKid(myLook());scene.add(me);sleeve.color.set(item(save.shirt).v)}
 
 // ---------- монстр по рисунку ----------
-function makeMonster(){
-  const g=new THREE.Group(),grey=M(0x8d8d8d),fur=M(0x3d3d3d),dk=M(0x555555);
-  const furOn=(limb,len)=>{const hg=new THREE.ConeGeometry(.025,.22,3);hg.translate(0,.11,0);const n=46,im=new THREE.InstancedMesh(hg,fur,n);
-    for(let i=0;i<n;i++){const a=Math.random()*6.28,y=-Math.random()*len;V.set(Math.cos(a)*.07,y,Math.sin(a)*.07);
-      tmpQ.setFromEuler(tmpE.set(Math.sin(a)*1.3+.4,0,-Math.cos(a)*1.3));ONE.setScalar(.6+Math.random()*.9);tmpM.compose(V,tmpQ,ONE);im.setMatrixAt(i,tmpM)}
-    limb.add(im)};
-  const limb=(x,y,len,r)=>{const L=new THREE.Group();L.position.set(x,y,0);const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r*.7,len,7),grey);m.position.y=-len/2;m.castShadow=true;L.add(m);furOn(L,len);g.add(L);return L};
-  const legL=limb(-.16,1.7,1.7,.08),legR=limb(.16,1.7,1.7,.08);
-  const armL=limb(-.38,2.55,1.65,.06),armR=limb(.38,2.55,1.65,.06);
-  armL.rotation.z=-.12;armR.rotation.z=.12;
-  const torso=new THREE.Mesh(new THREE.SphereGeometry(.5,16,14),grey);torso.scale.set(.75,1.35,.55);torso.position.y=2.15;torso.castShadow=true;g.add(torso);
-  // рёбра и полоска по середине, как на рисунке
-  const line=box(.03,.9,.03,dk);line.position.set(0,2.15,.27);g.add(line);
-  for(let i=0;i<4;i++){const r=new THREE.Mesh(new THREE.TorusGeometry(.26,.012,4,12,Math.PI*.7),dk);r.position.set(.05,2.35-i*.14,.18);r.rotation.set(-.1,.2,-.3);g.add(r)}
-  const neck=new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,.4,8),grey);neck.position.y=2.9;g.add(neck);
-  const head=new THREE.Group();head.position.y=3.05;head.rotation.z=.12;g.add(head);
-  const hd=new THREE.Mesh(new THREE.SphereGeometry(.5,18,16),grey);hd.scale.set(.58,1.05,.55);hd.position.y=.5;hd.castShadow=true;head.add(hd);
-  const eyeM=new THREE.MeshBasicMaterial({color:0xf2a0c0,fog:false});
-  const eye=new THREE.Mesh(new THREE.SphereGeometry(.2,16,12),eyeM);eye.scale.set(1,.85,.55);eye.position.set(.04,.72,.22);head.add(eye);
-  const rim=new THREE.Mesh(new THREE.TorusGeometry(.2,.02,6,20),black);rim.scale.set(1,.85,1);rim.position.set(.04,.72,.3);head.add(rim);
-  const pupil=new THREE.Mesh(new THREE.SphereGeometry(.045,8,8),new THREE.MeshBasicMaterial({color:0x111111,fog:false}));pupil.scale.set(.7,1.5,.5);pupil.position.set(.04,.72,.33);head.add(pupil);
-  const blush=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),M(0xd9809e));blush.scale.set(1,1.2,.3);blush.position.set(.02,.4,.23);head.add(blush);
+function makeMonster(){ // по детскому рисунку: голова-«ложка» с одним розовым глазом, худое тело, длинные лохматые руки и ноги
+  const g=new THREE.Group(),grey=M(0xa4a4a4),lite=M(0xb8b8b8),pen=M(0x2a2a2a),furA=M(0x676767),furB=M(0x8f8f8f);
+  // шерсть: длинные тонкие пряди вдоль руки или ноги, как карандашные штрихи
+  const furOn=(limb,len,r,n,out)=>{const hg=new THREE.BoxGeometry(.016,1,.016);hg.translate(0,-.5,0);
+    for(const [mat,k] of [[furA,n],[furB,n>>1]]){const im=new THREE.InstancedMesh(hg,mat,k);
+    for(let i=0;i<k;i++){const a=Math.random()*6.28,y=-Math.random()*len*.85,l=.25+Math.random()*.45;
+      V.set(Math.cos(a)*r,y,Math.sin(a)*r);tmpQ.setFromEuler(tmpE.set(Math.sin(a)*out*Math.random(),0,-Math.cos(a)*out*Math.random()));
+      ONE.set(1+Math.random(),l,1);tmpM.compose(V,tmpQ,ONE);im.setMatrixAt(i,tmpM)}
+    im.castShadow=true;limb.add(im)}};
+  const limb=(x,y,len,r,n,out)=>{const L=new THREE.Group();L.position.set(x,y,0);
+    const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r*.45,len,8),grey);m.position.y=-len/2;m.castShadow=true;L.add(m);
+    const tip=new THREE.Mesh(new THREE.ConeGeometry(r*.45,.18,6),grey);tip.rotation.x=Math.PI;tip.position.y=-len-.09;L.add(tip);
+    furOn(L,len,r,n,out);g.add(L);return L};
+  // длинные худые ноги без ступней
+  const legL=limb(-.13,1.75,1.75,.075,70,.25),legR=limb(.13,1.75,1.75,.075,70,.25);
+  legL.rotation.z=.03;legR.rotation.z=-.03;
+  // длинные руки до колен, очень лохматые
+  const armL=limb(-.36,2.75,1.95,.07,130,.55),armR=limb(.36,2.75,1.95,.07,130,.55);
+  armL.rotation.z=-.1;armR.rotation.z=.1;
+  // тело — вытянутый овал, с полоской посередине и чешуйками-штрихами справа
+  const torso=new THREE.Mesh(new THREE.SphereGeometry(.5,18,16),grey);torso.scale.set(.62,1.25,.42);torso.position.y=2.3;torso.castShadow=true;g.add(torso);
+  const line=box(.025,.75,.02,pen);line.position.set(-.03,2.3,.205);line.rotation.z=.04;g.add(line);
+  for(let i=0;i<6;i++){const r=new THREE.Mesh(new THREE.TorusGeometry(.07,.008,3,8,Math.PI*.8),pen);r.position.set(.12+(i%2)*.04,2.62-i*.11,.18);r.rotation.set(0,.35,-.6);g.add(r)}
+  // тонкая шея
+  const neck=new THREE.Mesh(new THREE.CylinderGeometry(.05,.08,.32,8),grey);neck.position.y=2.98;g.add(neck);
+  // голова — высокий овал, чуть наклонён
+  const head=new THREE.Group();head.position.y=3.08;head.rotation.z=.1;g.add(head);
+  const hd=new THREE.Mesh(new THREE.SphereGeometry(.5,22,18),lite);hd.scale.set(.6,1.3,.5);hd.position.y=.62;hd.castShadow=true;head.add(hd);
+  const chin=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),lite);chin.scale.set(1,1.6,.9);chin.position.y=.06;head.add(chin);
+  for(let i=0;i<5;i++){const h=box(.012,.14,.012,pen);h.position.set(-.04+i*.025,1.27,0);h.rotation.z=(i-2)*.25;head.add(h)} // волоски на макушке
+  // один большой розовый глаз с тёмным зрачком и толстой чёрной обводкой
+  const eyeM=new THREE.MeshBasicMaterial({color:0xf3a6c4,fog:false});
+  const eye=new THREE.Mesh(new THREE.SphereGeometry(.22,20,14),eyeM);eye.scale.set(1.3,.8,.45);eye.position.set(.05,.88,.2);head.add(eye);
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(.22,.026,6,28),pen);rim.scale.set(1.3,.8,1);rim.position.set(.05,.88,.27);head.add(rim);
+  const pupil=new THREE.Mesh(new THREE.SphereGeometry(.05,10,8),new THREE.MeshBasicMaterial({color:0x151515,fog:false}));pupil.scale.set(.8,1.5,.5);pupil.position.set(.07,.88,.3);head.add(pupil);
+  // розовый румянец под глазом — штрихами
+  const blushM=new THREE.MeshBasicMaterial({color:0xd98aa8,transparent:true,opacity:.85});
+  for(let i=0;i<7;i++){const b=box(.025,.2+Math.random()*.12,.01,blushM);b.position.set(-.1+i*.035,.6,.235);head.add(b)}
   g.userData={legL,legR,armL,armR,head,eyeM,pupil};
   return g;
 }
 function animMonster(m,t,moving){
   const u=m.userData,s=moving?Math.sin(t*5)*.45:Math.sin(t)*.05;
   u.legL.rotation.x=s;u.legR.rotation.x=-s;u.armL.rotation.x=-s*.7;u.armR.rotation.x=s*.7;
-  u.head.rotation.z=.12+Math.sin(t*.7)*.1;u.head.rotation.x=Math.sin(t*1.3)*.08;
+  u.head.rotation.z=.1+Math.sin(t*.7)*.08;u.head.rotation.x=Math.sin(t*1.3)*.08;
   u.pupil.scale.x=.5+Math.abs(Math.sin(t*.4))*.4;
 }
 const monster=makeMonster();monster.visible=false;scene.add(monster);
